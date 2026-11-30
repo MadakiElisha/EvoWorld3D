@@ -73,7 +73,10 @@ func _init() -> void:
 			var ms := (Time.get_ticks_usec() - t0) / 1000.0
 			var ct := sim.counts()
 			var outcome := judge.outcome if judge.outcome != "" else "TIMEOUT"
-			print("RUN island=%d seed=%d outcome=%s tick=%d herb=%d pred=%d ms_per_tick=%.2f reason=%s" % [island, run, outcome, sim.tick_count, ct.x, ct.y, ms / maxi(sim.tick_count, 1), judge.reason.replace(" ", "_")])
+			var fh := sim.lineage_summary(CreatureData.Species.HERB)
+			var fp := sim.lineage_summary(CreatureData.Species.PRED)
+			var top_h := 0.0 if fh.is_empty() else 100.0 * fh[0].count / maxi(ct.x, 1)
+			print("RUN island=%d seed=%d outcome=%s tick=%d herb=%d pred=%d families=h%d/p%d top_herb_family=%.0f%% ms_per_tick=%.2f reason=%s" % [island, run, outcome, sim.tick_count, ct.x, ct.y, fh.size(), fp.size(), top_h, ms / maxi(sim.tick_count, 1), judge.reason.replace(" ", "_")])
 			total += 1
 			wins += 1 if outcome == "STEWARD" else 0
 			total_ms += ms

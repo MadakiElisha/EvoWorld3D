@@ -92,6 +92,7 @@ var sim_seed := 0
 var creatures: Array[CreatureData] = []
 var food: PackedFloat32Array
 var tick_count := 0
+var next_lineage := 0      # next family ID to hand out to a founder
 
 var _herbs: Array[CreatureData] = []
 var _preds: Array[CreatureData] = []
@@ -336,6 +337,8 @@ func make_creature(px: float, pz: float, parent: CreatureData, sp: int = Creatur
 	c.use_brain = brain_mode == 1
 	if parent != null:
 		c.species = parent.species
+		c.lineage = parent.lineage
+		c.generation = parent.generation + 1
 		c.speed = mutate(parent.speed)
 		c.sense = mutate(parent.sense)
 		c.metabolism = mutate(parent.metabolism)
@@ -344,6 +347,8 @@ func make_creature(px: float, pz: float, parent: CreatureData, sp: int = Creatur
 	else:
 		c.species = sp
 		c.brain = _fresh_brain(sp)
+		c.lineage = next_lineage    # a founder starts a new family
+		next_lineage += 1
 	return c
 
 func make_baby(parent: CreatureData) -> CreatureData:
@@ -383,6 +388,22 @@ func gene_averages(species: int) -> Vector3:
 	if n == 0:
 		return Vector3.ZERO
 	return s / n
+
+## Living families of one species, largest first: [{id, count, max_gen}, ...]
+func lineage_summary(species: int) -> Array:
+	var by_id := {}
+	for c in creatures:
+		if not c.alive or c.species != species:
+			continue
+		var e = by_id.get(c.lineage)
+		if e == null:
+			by_id[c.lineage] = {"id": c.lineage, "count": 1, "max_gen": c.generation}
+		else:
+			e.count += 1
+			e.max_gen = maxi(e.max_gen, c.generation)
+	var out := by_id.values()
+	out.sort_custom(func(a, b): return a.count > b.count or (a.count == b.count and a.id < b.id))
+	return out
 
 ## Predation internals for the last 500-tick window; resets on read.
 func window_stats() -> String:
