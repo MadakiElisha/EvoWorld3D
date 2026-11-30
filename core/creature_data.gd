@@ -19,6 +19,8 @@ var scan_timer := 0
 var heading: float = 0.0   # yaw the body faces (radians)
 var distance_walked := 0.0
 var offspring := 0         # lifetime births (fitness signal, inspector data)
+var lineage := -1          # family ID: inherited from the parent, new for every founder
+var generation := 0        # 0 = founder, parent's generation + 1 for babies
 var cell := -1             # spatial-grid bucket (owned by Simulation)
 
 # Genes (mutate on reproduction)
@@ -33,3 +35,9 @@ var prev_x := 0.0
 var prev_z := 0.0
 var last_step := 0.0
 var sprint_out := 0.0
+
+## Stable, well-spread color per family (golden-ratio hue walk).
+static func lineage_color(id: int, brightness := 1.0) -> Color:
+	var hue := fposmod(id * 0.6180339887, 1.0)
+	var sat := 0.55 + 0.35 * fposmod(id * 0.37, 1.0)
+	return Color.from_hsv(hue, sat, clampf(brightness, 0.0, 1.0))

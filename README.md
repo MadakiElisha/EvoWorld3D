@@ -27,8 +27,16 @@ If git shows every file as modified after copying from Windows:
 | H / P | spawn herbivores / predators (reintroduce an extinct species) |
 | C / D | cull 40% of predators / herbivores |
 | V, Tab | follow a creature first-person, cycle to the next |
+| L | family view: color creatures by lineage, show which families are winning |
 | B | toggle evolved brains vs hand-written reflexes |
 | F7 / F9 | train brains / run the balance lab in the background |
+
+## Families (lineage)
+
+Every starting creature founds its own family; babies inherit their parent's family
+ID and are one generation deeper. Press **L** to color creatures by family. The
+right-hand panel charts each family's share of its species over time. Within a
+few thousand ticks, the island usually descends from just one or two founders.
 
 ## Rules (core/round_judge.gd)
 

@@ -36,6 +36,7 @@ var _tps_time := 0.0
 var lab: BalanceLab = null
 var trainer: BrainTrainer = null
 var fp_target: CreatureData = null
+var color_mode := 0                  # 0 = species/genes, 1 = family (lineage)
 var pixel_noise: ImageTexture
 
 var trunk_mm: MultiMeshInstance3D
@@ -212,6 +213,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				fp_target = null
 				get_node("Camera3D").set_process(true)
+		KEY_L:
+			color_mode = 1 - color_mode
+			print("VIEW: colors = %s" % ("families (lineage)" if color_mode == 1 else "species"))
 		KEY_TAB:
 			if fp_target != null:
 				_follow_next()
@@ -399,7 +403,9 @@ func render_creatures() -> void:
 		var scale := 1.35 if is_pred else 1.0
 		var body_pos := Vector3(wx, y + (0.1 if is_pred else 0.0), wz)
 		creature_mm.set_instance_transform(i, Transform3D(facing.scaled(Vector3(scale, scale, scale)), body_pos))
-		if is_pred:
+		if color_mode == 1:
+			creature_mm.set_instance_color(i, CreatureData.lineage_color(c.lineage, 0.45 + 0.55 * e))
+		elif is_pred:
 			creature_mm.set_instance_color(i, Color.from_hsv(0.86, 0.9, 0.45 + 0.55 * e))
 		else:
 			var hue := 0.05 + 0.33 * (1.0 - clampf((c.speed - 0.2) / 2.8, 0.0, 1.0))
